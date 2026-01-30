@@ -394,17 +394,17 @@ Please classify email domains as business or free, and provide analytics by play
 
   // Download report
   const handleDownloadReport = useCallback(() => {
-    if (!response) return
+    if (!response || !response.result || !response.result.summary) return
 
     const summary = response.result.summary
-    const byPlaybook = response.result.by_playbook
-    const byWeek = response.result.by_week
+    const byPlaybook = response.result.by_playbook || []
+    const byWeek = response.result.by_week || []
 
     // Generate CSV report
     let csv = 'Email Segregation Analysis Report\n\n'
     csv += 'SUMMARY\n'
     csv += 'Total Emails,Business Emails,Free Emails,Business %,Free %\n'
-    csv += `${summary.total_emails},${summary.total_business},${summary.total_free},${summary.business_percentage.toFixed(1)}%,${summary.free_percentage.toFixed(1)}%\n\n`
+    csv += `${summary.total_emails || 0},${summary.total_business || 0},${summary.total_free || 0},${(summary.business_percentage || 0).toFixed(1)}%,${(summary.free_percentage || 0).toFixed(1)}%\n\n`
 
     csv += 'PLAYBOOK BREAKDOWN\n'
     csv += 'Playbook Name,Total Emails,Business Emails,Free Emails,Business %\n'
@@ -432,10 +432,10 @@ Please classify email domains as business or free, and provide analytics by play
   }, [response])
 
   // Filter playbook data by week
-  const filteredPlaybookData = response ? (
+  const filteredPlaybookData = response && response.result ? (
     selectedWeek === 'all'
-      ? response.result.by_playbook
-      : response.result.by_week_and_playbook
+      ? (response.result.by_playbook || [])
+      : (response.result.by_week_and_playbook || [])
           .filter(wp => wp.week === selectedWeek)
           .map(wp => ({
             playbook_name: wp.playbook,
@@ -530,27 +530,27 @@ Please classify email domains as business or free, and provide analytics by play
         )}
 
         {/* Results Section */}
-        {response && response.result && (
+        {response && response.result && response.result.summary && (
           <div className="space-y-6">
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <SummaryCard
                 title="Total Emails"
-                value={response.result.summary.total_emails}
+                value={response.result.summary.total_emails || 0}
                 icon={Mail}
                 variant="default"
               />
               <SummaryCard
                 title="Business Emails"
-                value={response.result.summary.total_business}
-                percentage={response.result.summary.business_percentage}
+                value={response.result.summary.total_business || 0}
+                percentage={response.result.summary.business_percentage || 0}
                 icon={Building}
                 variant="success"
               />
               <SummaryCard
                 title="Free Emails"
-                value={response.result.summary.total_free}
-                percentage={response.result.summary.free_percentage}
+                value={response.result.summary.total_free || 0}
+                percentage={response.result.summary.free_percentage || 0}
                 icon={Users}
                 variant="warning"
               />
@@ -573,7 +573,7 @@ Please classify email domains as business or free, and provide analytics by play
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">All Weeks</SelectItem>
-                          {response.result.by_week.map((week) => (
+                          {(response.result.by_week || []).map((week) => (
                             <SelectItem key={week.week} value={week.week}>
                               {week.week}
                             </SelectItem>
