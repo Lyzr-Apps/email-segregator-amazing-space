@@ -1,0 +1,141 @@
+{
+  "agent_name": "Email Classification Agent",
+  "agent_id": "697c730d5e4abfa0b0e15beb",
+  "test_message": "Please analyze this sample email dataset:\n\nEmail,Playbook,Date\njohn@acme.com,Sales Q1,2024-01-15\nsarah@gmail.com,Sales Q1,2024-01-16\nmike@techcorp.io,Marketing,2024-01-22\nlisa@yahoo.com,Marketing,2024-01-23\ndavid@startup.ai,Sales Q1,2024-01-29\nemma@hotmail.com,Sales Q2,2024-02-05\nalex@bigco.com,Marketing,2024-02-06\njen@outlook.com,Sales Q2,2024-02-12\n\nClassify each email as business or free domain, then provide weekly and playbook breakdowns with summary statistics.",
+  "expected_purpose": "analyzer",
+  "timestamp": "2026-01-30T09:01:02.751208",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "success",
+    "result": {
+      "summary": {
+        "total_emails": 8,
+        "total_business": 5,
+        "total_free": 3,
+        "business_percentage": 62.5,
+        "free_percentage": 37.5
+      },
+      "by_week": [
+        {
+          "week": "2024-W03",
+          "business_count": 1,
+          "free_count": 1,
+          "total": 2
+        },
+        {
+          "week": "2024-W04",
+          "business_count": 1,
+          "free_count": 1,
+          "total": 2
+        },
+        {
+          "week": "2024-W05",
+          "business_count": 1,
+          "free_count": 0,
+          "total": 1
+        },
+        {
+          "week": "2024-W06",
+          "business_count": 1,
+          "free_count": 1,
+          "total": 2
+        },
+        {
+          "week": "2024-W07",
+          "business_count": 1,
+          "free_count": 0,
+          "total": 1
+        }
+      ],
+      "by_playbook": [
+        {
+          "playbook_name": "Sales Q1",
+          "business_count": 2,
+          "free_count": 1,
+          "total": 3
+        },
+        {
+          "playbook_name": "Marketing",
+          "business_count": 2,
+          "free_count": 1,
+          "total": 3
+        },
+        {
+          "playbook_name": "Sales Q2",
+          "business_count": 1,
+          "free_count": 1,
+          "total": 2
+        }
+      ],
+      "by_week_and_playbook": [
+        {
+          "week": "2024-W03",
+          "playbook": "Sales Q1",
+          "business_count": 1,
+          "free_count": 1,
+          "total": 2
+        },
+        {
+          "week": "2024-W04",
+          "playbook": "Marketing",
+          "business_count": 1,
+          "free_count": 1,
+          "total": 2
+        },
+        {
+          "week": "2024-W05",
+          "playbook": "Sales Q1",
+          "business_count": 1,
+          "free_count": 0,
+          "total": 1
+        },
+        {
+          "week": "2024-W06",
+          "playbook": "Sales Q2",
+          "business_count": 0,
+          "free_count": 1,
+          "total": 1
+        },
+        {
+          "week": "2024-W06",
+          "playbook": "Marketing",
+          "business_count": 1,
+          "free_count": 0,
+          "total": 1
+        },
+        {
+          "week": "2024-W07",
+          "playbook": "Sales Q2",
+          "business_count": 1,
+          "free_count": 0,
+          "total": 1
+        }
+      ],
+      "top_business_domains": [
+        {
+          "domain": "acme.com",
+          "count": 1
+        },
+        {
+          "domain": "techcorp.io",
+          "count": 1
+        },
+        {
+          "domain": "startup.ai",
+          "count": 1
+        },
+        {
+          "domain": "bigco.com",
+          "count": 1
+        }
+      ],
+      "processing_notes": "Domains classified with standard free domain list (gmail.com, yahoo.com, hotmail.com, outlook.com). Weeks calculated using ISO-8601 week numbers. Business domains are any non-listed/free TLD. Top business domains are unique due to dataset size."
+    },
+    "metadata": {
+      "agent_name": "Email Classification Agent",
+      "timestamp": "2024-06-09T13:00:00Z"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"summary\": {\n      \"total_emails\": 8,\n      \"total_business\": 5,\n      \"total_free\": 3,\n      \"business_percentage\": 62.5,\n      \"free_percentage\": 37.5\n    },\n    \"by_week\": [\n      {\"week\": \"2024-W03\", \"business_count\": 1, \"free_count\": 1, \"total\": 2},\n      {\"week\": \"2024-W04\", \"business_count\": 1, \"free_count\": 1, \"total\": 2},\n      {\"week\": \"2024-W05\", \"business_count\": 1, \"free_count\": 0, \"total\": 1},\n      {\"week\": \"2024-W06\", \"business_count\": 1, \"free_count\": 1, \"total\": 2},\n      {\"week\": \"2024-W07\", \"business_count\": 1, \"free_count\": 0, \"total\": 1}\n    ],\n    \"by_playbook\": [\n      {\"playbook_name\": \"Sales Q1\", \"business_count\": 2, \"free_count\": 1, \"total\": 3},\n      {\"playbook_name\": \"Marketing\", \"business_count\": 2, \"free_count\": 1, \"total\": 3},\n      {\"playbook_name\": \"Sales Q2\", \"business_count\": 1, \"free_count\": 1, \"total\": 2}\n    ],\n    \"by_week_and_playbook\": [\n      {\"week\": \"2024-W03\", \"playbook\": \"Sales Q1\", \"business_count\": 1, \"free_count\": 1, \"total\": 2},\n      {\"week\": \"2024-W04\", \"playbook\": \"Marketing\", \"business_count\": 1, \"free_count\": 1, \"total\": 2},\n      {\"week\": \"2024-W05\", \"playbook\": \"Sales Q1\", \"business_count\": 1, \"free_count\": 0, \"total\": 1},\n      {\"week\": \"2024-W06\", \"playbook\": \"Sales Q2\", \"business_count\": 0, \"free_count\": 1, \"total\": 1},\n      {\"week\": \"2024-W06\", \"playbook\": \"Marketing\", \"business_count\": 1, \"free_count\": 0, \"total\": 1},\n      {\"week\": \"2024-W07\", \"playbook\": \"Sales Q2\", \"business_count\": 1, \"free_count\": 0, \"total\": 1}\n    ],\n    \"top_business_domains\": [\n      {\"domain\": \"acme.com\", \"count\": 1},\n      {\"domain\": \"techcorp.io\", \"count\": 1},\n      {\"domain\": \"startup.ai\", \"count\": 1},\n      {\"domain\": \"bigco.com\", \"count\": 1}\n    ],\n    \"processing_notes\": \"Domains classified with standard free domain list (gmail.com, yahoo.com, hotmail.com, outlook.com). Weeks calculated using ISO-8601 week numbers. Business domains are any non-listed/free TLD. Top business domains are unique due to dataset size.\"\n  },\n  \"metadata\": {\n    \"agent_name\": \"Email Classification Agent\",\n    \"timestamp\": \"2024-06-09T13:00:00Z\"\n  }\n}"
+}

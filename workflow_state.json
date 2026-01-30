@@ -1,0 +1,45 @@
+{
+  "workflow_created": true,
+  "agents": [
+    {
+      "name": "Email Classification Agent",
+      "agent_id": "697c730d5e4abfa0b0e15beb",
+      "type": "Single",
+      "status": "created",
+      "node_id": "email_classification_agent"
+    }
+  ],
+  "workflow_nodes": [
+    {
+      "id": "file_input",
+      "type": "Input",
+      "label": "Email Data Upload",
+      "nodeCategory": "input"
+    },
+    {
+      "id": "email_classification_agent",
+      "type": "Agent",
+      "label": "Email Classification Agent",
+      "nodeCategory": "agent",
+      "agent_id": "697c730d5e4abfa0b0e15beb"
+    },
+    {
+      "id": "analytics_output",
+      "type": "Output",
+      "label": "Analytics Display",
+      "nodeCategory": "end"
+    }
+  ],
+  "workflow_edges": [
+    {
+      "source": "file_input",
+      "target": "email_classification_agent"
+    },
+    {
+      "source": "email_classification_agent",
+      "target": "analytics_output"
+    }
+  ],
+  "created_at": "2026-01-30T00:00:00Z",
+  "last_updated": "2026-01-30T00:00:00Z"
+}

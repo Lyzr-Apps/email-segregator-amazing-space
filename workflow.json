@@ -1,0 +1,53 @@
+{
+  "nodes": [
+    {
+      "id": "file_input",
+      "type": "Input",
+      "label": "Email Data Upload",
+      "nodeCategory": "input",
+      "position": {
+        "x": 100,
+        "y": 200
+      }
+    },
+    {
+      "id": "email_classification_agent",
+      "type": "Agent",
+      "label": "Email Classification Agent",
+      "nodeCategory": "agent",
+      "agent_id": "697c730d5e4abfa0b0e15beb",
+      "position": {
+        "x": 400,
+        "y": 200
+      }
+    },
+    {
+      "id": "analytics_output",
+      "type": "Output",
+      "label": "Analytics Display",
+      "nodeCategory": "end",
+      "position": {
+        "x": 700,
+        "y": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "file_input",
+      "target": "email_classification_agent",
+      "id": "edge-file_input-email_classification_agent"
+    },
+    {
+      "source": "email_classification_agent",
+      "target": "analytics_output",
+      "id": "edge-email_classification_agent-analytics_output"
+    }
+  ],
+  "metadata": {
+    "created_at": "2026-01-30T00:00:00Z",
+    "last_updated": "2026-01-30T00:00:00Z",
+    "workflow_type": "single_agent",
+    "total_agents": 1
+  }
+}
