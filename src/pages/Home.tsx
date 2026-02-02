@@ -292,6 +292,9 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const [response, setResponse] = useState<AgentResponseData | null>(null)
   const [selectedWeek, setSelectedWeek] = useState<string>('all')
+  const [googleSheetUrl, setGoogleSheetUrl] = useState<string>('')
+  const [showGoogleSheetInput, setShowGoogleSheetInput] = useState(false)
+  const [isLoadingSheet, setIsLoadingSheet] = useState(false)
 
   // Parse CSV file
   const handleFileSelect = useCallback(async (file: File) => {
@@ -335,6 +338,74 @@ export default function Home() {
   const handleMappingChange = useCallback((field: 'email' | 'playbook' | 'date', value: string) => {
     setColumnMappings(prev => ({ ...prev, [field]: value }))
   }, [])
+
+  // Handle Google Sheets connection
+  const handleConnectGoogleSheet = useCallback(async () => {
+    if (!googleSheetUrl.trim()) {
+      setError('Please enter a Google Sheet URL')
+      return
+    }
+
+    setIsLoadingSheet(true)
+    setError(null)
+    setUploadedFile(null)
+    setCsvColumns([])
+    setColumnMappings({ email: '', playbook: '', date: '' })
+
+    try {
+      // Extract Sheet ID from URL
+      const sheetIdMatch = googleSheetUrl.match(/\/d\/([a-zA-Z0-9-_]+)/)
+      const sheetId = sheetIdMatch ? sheetIdMatch[1] : googleSheetUrl
+
+      // Call agent to fetch Google Sheet data
+      const message = `Please fetch data from Google Sheet with ID: ${sheetId}
+
+Use the Google Sheets integration to retrieve all data from the sheet. Return the data in CSV format so I can analyze the email domains.`
+
+      const result = await callAIAgent(message, AGENT_ID)
+
+      if (result.success && result.response.result) {
+        // The agent should return the sheet data
+        // We'll parse it as if it's CSV data
+        const sheetData = result.response.result.sheet_data || result.response.result.data || ''
+
+        if (sheetData) {
+          setCsvData(sheetData)
+
+          // Extract columns from the data
+          const lines = sheetData.split('\n').filter((line: string) => line.trim())
+          if (lines.length > 0) {
+            const headers = lines[0].split(',').map((h: string) => h.trim().replace(/^["']|["']$/g, ''))
+            setCsvColumns(headers)
+
+            // Auto-detect columns
+            const emailCol = headers.find((h: string) => /email|e-mail|mail/i.test(h)) || ''
+            const playbookCol = headers.find((h: string) => /playbook|campaign|play/i.test(h)) || ''
+            const dateCol = headers.find((h: string) => /date|time|created|sent/i.test(h)) || ''
+
+            setColumnMappings({
+              email: emailCol,
+              playbook: playbookCol,
+              date: dateCol
+            })
+
+            setShowGoogleSheetInput(false)
+          } else {
+            setError('Google Sheet appears to be empty')
+          }
+        } else {
+          setError('Could not retrieve data from Google Sheet')
+        }
+      } else {
+        setError(result.response.message || result.error || 'Failed to connect to Google Sheet')
+      }
+    } catch (err) {
+      setError('Network error while connecting to Google Sheet')
+      console.error(err)
+    } finally {
+      setIsLoadingSheet(false)
+    }
+  }, [googleSheetUrl])
 
   // Analyze emails with agent
   const handleAnalyze = useCallback(async () => {
@@ -481,21 +552,92 @@ Please classify email domains as business or free, and provide analytics by play
                 <CardDescription>Upload a CSV or Excel file containing email addresses, playbook names, and dates</CardDescription>
               </CardHeader>
               <CardContent>
-                <FileUploadZone
-                  onFileSelect={handleFileSelect}
-                  disabled={isAnalyzing}
-                />
+                {!showGoogleSheetInput ? (
+                  <>
+                    <FileUploadZone
+                      onFileSelect={handleFileSelect}
+                      disabled={isAnalyzing || isLoadingSheet}
+                    />
 
-                {uploadedFile && (
-                  <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-blue-600" />
-                    <div className="flex-1">
-                      <p className="font-medium text-gray-900">{uploadedFile.name}</p>
-                      <p className="text-sm text-gray-600">
-                        {(uploadedFile.size / 1024).toFixed(1)} KB
+                    {uploadedFile && (
+                      <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-3">
+                        <FileText className="h-5 w-5 text-blue-600" />
+                        <div className="flex-1">
+                          <p className="font-medium text-gray-900">{uploadedFile.name}</p>
+                          <p className="text-sm text-gray-600">
+                            {(uploadedFile.size / 1024).toFixed(1)} KB
+                          </p>
+                        </div>
+                        <CheckCircle className="h-5 w-5 text-green-600" />
+                      </div>
+                    )}
+
+                    <div className="mt-4 text-center">
+                      <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                          <div className="w-full border-t border-gray-200" />
+                        </div>
+                        <div className="relative flex justify-center text-sm">
+                          <span className="px-2 bg-white text-gray-500">or</span>
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => setShowGoogleSheetInput(true)}
+                        disabled={isAnalyzing || isLoadingSheet}
+                        className="mt-4"
+                      >
+                        <FileText className="h-4 w-4 mr-2" />
+                        Connect Google Sheet
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="sheet-url">Google Sheet URL or ID</Label>
+                      <Input
+                        id="sheet-url"
+                        type="text"
+                        placeholder="https://docs.google.com/spreadsheets/d/... or Sheet ID"
+                        value={googleSheetUrl}
+                        onChange={(e) => setGoogleSheetUrl(e.target.value)}
+                        disabled={isLoadingSheet}
+                        className="mt-2"
+                      />
+                      <p className="text-sm text-gray-500 mt-1">
+                        Paste the full Google Sheet URL or just the Sheet ID
                       </p>
                     </div>
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={handleConnectGoogleSheet}
+                        disabled={isLoadingSheet || !googleSheetUrl.trim()}
+                        className="flex-1 bg-blue-600 hover:bg-blue-700"
+                      >
+                        {isLoadingSheet ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            Loading Sheet...
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle className="h-4 w-4 mr-2" />
+                            Connect Sheet
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setShowGoogleSheetInput(false)
+                          setGoogleSheetUrl('')
+                        }}
+                        disabled={isLoadingSheet}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
                   </div>
                 )}
               </CardContent>
